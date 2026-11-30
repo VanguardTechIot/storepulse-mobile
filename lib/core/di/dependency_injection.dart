@@ -14,6 +14,10 @@ import '../../features/monitoring/data/monitoring_repository_impl.dart';
 import '../../features/monitoring/data/monitoring_service.dart';
 import '../../features/monitoring/domain/monitoring_repository.dart';
 import '../../features/monitoring/presentation/monitoring_view_model.dart';
+import '../../features/property_communication/data/notifications_repository_impl.dart';
+import '../../features/property_communication/data/notifications_service.dart';
+import '../../features/property_communication/domain/notifications_repository.dart';
+import '../../features/property_communication/presentation/notifications_view_model.dart';
 import '../../features/safety/data/safety_repository_impl.dart';
 import '../../features/safety/data/safety_service.dart';
 import '../../features/safety/domain/safety_repository.dart';
@@ -51,6 +55,9 @@ void setupDependencyInjection() {
   getIt.registerLazySingleton<SafetyService>(
     () => SafetyService(getIt<TokenManager>()),
   );
+  getIt.registerLazySingleton<NotificationsService>(
+    () => NotificationsService(getIt<TokenManager>()),
+  );
 
   // 3. Repositories
   getIt.registerLazySingleton<IamRepository>(
@@ -70,6 +77,9 @@ void setupDependencyInjection() {
   );
   getIt.registerLazySingleton<SafetyRepository>(
     () => SafetyRepositoryImpl(getIt<SafetyService>()),
+  );
+  getIt.registerLazySingleton<NotificationsRepository>(
+    () => NotificationsRepositoryImpl(getIt<NotificationsService>()),
   );
 
   // 4. Anti-Corruption Layers
@@ -102,6 +112,9 @@ void setupDependencyInjection() {
   );
   getIt.registerFactory<AlertsViewModel>(
     () => AlertsViewModel(getIt<SafetyRepository>()),
+  );
+  getIt.registerFactory<NotificationsViewModel>(
+    () => NotificationsViewModel(getIt<NotificationsRepository>()),
   );
   getIt.registerFactory<SubscriptionViewModel>(
     () => SubscriptionViewModel(

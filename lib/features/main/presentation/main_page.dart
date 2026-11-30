@@ -6,6 +6,7 @@ import '../../iam/domain/role.dart';
 import '../../iam/presentation/session_state.dart';
 import '../../iam/presentation/session_view_model.dart';
 import '../../monitoring/presentation/monitoring_page.dart';
+import '../../property_communication/presentation/notifications_page.dart';
 import '../../safety/presentation/alerts_page.dart';
 import '../../subscriptions_payments/presentation/subscription_page.dart';
 
@@ -106,6 +107,15 @@ class _MainPageState extends State<MainPage> {
           ],
         ),
         actions: [
+          if (!isAdmin)
+            IconButton(
+              tooltip: 'Notificaciones',
+              icon: const Icon(Icons.notifications_outlined),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const NotificationsPage()),
+              ),
+            ),
           IconButton(
             tooltip: 'Mi perfil',
             icon: const Icon(Icons.account_circle_outlined),
