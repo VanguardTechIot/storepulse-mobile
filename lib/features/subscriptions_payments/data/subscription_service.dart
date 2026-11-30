@@ -2,8 +2,9 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../../core/config/api_config.dart';
 import '../../iam/data/token_manager.dart';
+import '../domain/checkout_session.dart';
 import 'models/payment_dto.dart';
-import 'models/request_subscription_dto.dart';
+import 'models/start_checkout_dto.dart';
 import 'models/subscription_dto.dart';
 import 'models/subscription_plan_dto.dart';
 
@@ -12,7 +13,7 @@ class SubscriptionService {
   final TokenManager _tokenManager;
 
   SubscriptionService(this._tokenManager, {http.Client? client})
-      : _client = client ?? http.Client();
+    : _client = client ?? http.Client();
 
   Future<Map<String, String>> _headers() async {
     final token = await _tokenManager.getToken();
@@ -29,8 +30,10 @@ class SubscriptionService {
     if (response.statusCode == 200) {
       final list = jsonDecode(response.body) as List<dynamic>;
       return list
-          .map((item) =>
-              SubscriptionPlanDto.fromJson(item as Map<String, dynamic>))
+          .map(
+            (item) =>
+                SubscriptionPlanDto.fromJson(item as Map<String, dynamic>),
+          )
           .toList();
     } else {
       throw Exception('Error al cargar planes (${response.statusCode})');
@@ -55,10 +58,10 @@ class SubscriptionService {
     }
   }
 
-  Future<SubscriptionDto> requestSubscription(
-    RequestSubscriptionDto dto,
-  ) async {
-    final uri = Uri.parse('${ApiConfig.baseUrl}/subscriptions');
+  Future<CheckoutSession> startCheckout(StartCheckoutDto dto) async {
+    final uri = Uri.parse(
+      '${ApiConfig.baseUrl}/subscriptions/checkout-sessions',
+    );
     final response = await _client.post(
       uri,
       headers: await _headers(),
@@ -67,11 +70,29 @@ class SubscriptionService {
 
     if (response.statusCode == 201 || response.statusCode == 200) {
       final data = jsonDecode(response.body) as Map<String, dynamic>;
-      return SubscriptionDto.fromJson(data);
+      return CheckoutSession.fromJson(data);
     } else {
       throw Exception(
-        'No se pudo procesar la suscripción (${response.statusCode})',
+        'No se pudo abrir el pago con Stripe (${response.statusCode})',
       );
+    }
+  }
+
+  Future<SubscriptionDto> confirmCheckout(String sessionId) async {
+    final uri = Uri.parse(
+      '${ApiConfig.baseUrl}/subscriptions/checkout-sessions/${Uri.encodeComponent(sessionId)}/confirmation',
+    );
+    final response = await _client.post(uri, headers: await _headers());
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      return SubscriptionDto.fromJson(data);
+    } else if (response.statusCode == 409) {
+      throw Exception(
+        'Stripe aún no registra el pago. Si ya pagaste, vuelve a confirmar.',
+      );
+    } else {
+      throw Exception('No se pudo confirmar el pago (${response.statusCode})');
     }
   }
 

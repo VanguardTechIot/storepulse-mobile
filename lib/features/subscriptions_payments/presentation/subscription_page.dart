@@ -125,6 +125,52 @@ class SubscriptionPage extends StatelessWidget {
   }
 }
 
+class _PendingStripePaymentCard extends StatelessWidget {
+  const _PendingStripePaymentCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Card(
+      color: colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.open_in_new,
+                  color: colorScheme.onSecondaryContainer,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Completa el pago en la página de Stripe y vuelve a StorePulse.',
+                    style: TextStyle(color: colorScheme.onSecondaryContainer),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => context
+                    .read<SubscriptionViewModel>()
+                    .confirmPendingPayment(),
+                icon: const Icon(Icons.verified_outlined),
+                label: const Text('Confirmar pago'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _GalleryAdminSubscriptionView extends StatelessWidget {
   final SubscriptionLoaded loaded;
 
@@ -141,6 +187,10 @@ class _GalleryAdminSubscriptionView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (loaded.awaitingPayment) ...[
+          const _PendingStripePaymentCard(),
+          const SizedBox(height: 16),
+        ],
         _ActiveSubscriptionBanner(
           subscription: currentSub,
           plan: activePlan,
@@ -175,14 +225,11 @@ class _GalleryAdminSubscriptionView extends StatelessWidget {
                   ),
                 );
                 if (result != null) {
-                  await viewModel.subscribeToPlan(
+                  await viewModel.payWithStripe(
                     galleryId: result.galleryId,
                     monitoredUnitCount: result.monitoredUnitCount,
                     planId: result.planId,
                     billingCycle: result.billingCycle,
-                    paymentMethod: result.paymentMethod,
-                    cardNumber: result.cardNumber,
-                    cardExpiry: result.cardExpiry,
                   );
                 }
               },
