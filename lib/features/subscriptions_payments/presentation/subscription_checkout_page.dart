@@ -14,18 +14,12 @@ class SubscriptionCheckoutResult {
   final int monitoredUnitCount;
   final int planId;
   final String billingCycle;
-  final String paymentMethod;
-  final String? cardNumber;
-  final String? cardExpiry;
 
   const SubscriptionCheckoutResult({
     required this.galleryId,
     required this.monitoredUnitCount,
     required this.planId,
     required this.billingCycle,
-    required this.paymentMethod,
-    this.cardNumber,
-    this.cardExpiry,
   });
 }
 
@@ -47,11 +41,8 @@ class SubscriptionCheckoutPage extends StatefulWidget {
 class _SubscriptionCheckoutPageState extends State<SubscriptionCheckoutPage> {
   late final TextEditingController _galleryIdController;
   final _unitCountController = TextEditingController(text: '10');
-  final _cardNumberController = TextEditingController();
-  final _cardExpiryController = TextEditingController(text: '12/28');
 
-  String _billingCycle = 'MONTHLY'; // 'MONTHLY' | 'ANNUAL'
-  String _paymentMethod = 'CARD'; // 'CARD' | 'YAPE' | 'BANK_TRANSFER'
+  String _billingCycle = 'MONTHLY';
 
   @override
   void initState() {
@@ -65,8 +56,6 @@ class _SubscriptionCheckoutPageState extends State<SubscriptionCheckoutPage> {
   void dispose() {
     _galleryIdController.dispose();
     _unitCountController.dispose();
-    _cardNumberController.dispose();
-    _cardExpiryController.dispose();
     super.dispose();
   }
 
@@ -167,47 +156,18 @@ class _SubscriptionCheckoutPageState extends State<SubscriptionCheckoutPage> {
             const SizedBox(height: 16),
             Text('Método de Pago', style: sectionTitleStyle),
             const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              initialValue: _paymentMethod,
-              decoration: const InputDecoration(),
-              items: const [
-                DropdownMenuItem(
-                  value: 'CARD',
-                  child: Text('Tarjeta Corporativa / Crédito / Débito'),
-                ),
-                DropdownMenuItem(
-                  value: 'YAPE',
-                  child: Text('Billetera Digital (Yape Empresas)'),
-                ),
-                DropdownMenuItem(
-                  value: 'BANK_TRANSFER',
-                  child: Text('Transferencia Bancaria CCI'),
+            Row(
+              children: [
+                Icon(Icons.lock_outline, color: colorScheme.primary),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Ingresarás tu tarjeta en la página de pago segura de Stripe. StorePulse no recibe ni almacena los datos de tu tarjeta.',
+                    style: textTheme.bodyMedium,
+                  ),
                 ),
               ],
-              onChanged: (value) {
-                if (value != null) {
-                  setState(() => _paymentMethod = value);
-                }
-              },
             ),
-            if (_paymentMethod == 'CARD') ...[
-              const SizedBox(height: 14),
-              TextField(
-                controller: _cardNumberController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Número de Tarjeta (16 dígitos)',
-                  hintText: '4557880011223344',
-                ),
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: _cardExpiryController,
-                decoration: const InputDecoration(
-                  labelText: 'Vencimiento (MM/YY)',
-                ),
-              ),
-            ],
             const SizedBox(height: 24),
             SizedBox(
               height: 50,
@@ -229,19 +189,12 @@ class _SubscriptionCheckoutPageState extends State<SubscriptionCheckoutPage> {
                       monitoredUnitCount: unitCount,
                       planId: widget.plan.id,
                       billingCycle: _billingCycle,
-                      paymentMethod: _paymentMethod,
-                      cardNumber: _paymentMethod == 'CARD'
-                          ? _cardNumberController.text.trim()
-                          : null,
-                      cardExpiry: _paymentMethod == 'CARD'
-                          ? _cardExpiryController.text.trim()
-                          : null,
                     ),
                   );
                 },
-                icon: const Icon(Icons.lock_outline),
+                icon: const Icon(Icons.open_in_new),
                 label: const Text(
-                  'Confirmar Pago y Activar Suscripción',
+                  'Pagar con Stripe',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
