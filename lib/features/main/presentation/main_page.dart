@@ -1,12 +1,18 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/di/dependency_injection.dart';
 import '../../../core/router/app_routes.dart';
 import '../../dashboard_analytics/presentation/dashboard_page.dart';
 import '../../iam/domain/role.dart';
 import '../../iam/presentation/session_state.dart';
 import '../../iam/presentation/session_view_model.dart';
 import '../../monitoring/presentation/monitoring_page.dart';
+import '../../property_communication/domain/push_message.dart';
+import '../../property_communication/domain/push_notifications_repository.dart';
 import '../../property_communication/presentation/notifications_page.dart';
+import '../../safety/domain/safety_repository.dart';
+import '../../safety/presentation/alert_detail_page.dart';
 import '../../safety/presentation/alerts_page.dart';
 import '../../subscriptions_payments/presentation/subscription_page.dart';
 
@@ -19,6 +25,73 @@ class MainPage extends StatefulWidget {
 
 class _MainPageState extends State<MainPage> {
   int _selectedIndex = 0;
+  final _pushNotifications = getIt<PushNotificationsRepository>();
+  final List<StreamSubscription<PushMessage>> _pushSubscriptions = [];
+
+  @override
+  void initState() {
+    super.initState();
+    final session = context.read<SessionViewModel>().state;
+    if (session is SessionAuthenticated && session.user.isTenant) {
+      _startPushNotifications();
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final subscription in _pushSubscriptions) {
+      subscription.cancel();
+    }
+    super.dispose();
+  }
+
+  Future<void> _startPushNotifications() async {
+    try {
+      await _pushNotifications.enable();
+    } catch (_) {
+      return;
+    }
+    _pushSubscriptions
+      ..add(_pushNotifications.received.listen(_showPushMessage))
+      ..add(_pushNotifications.opened.listen(_openPushMessage));
+    final initial = await _pushNotifications.initialMessage();
+    if (initial != null) _openPushMessage(initial);
+  }
+
+  void _showPushMessage(PushMessage message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text('${message.title}\n${message.body}'),
+          action: SnackBarAction(
+            label: 'Ver',
+            onPressed: () => _openPushMessage(message),
+          ),
+        ),
+      );
+  }
+
+  Future<void> _openPushMessage(PushMessage message) async {
+    if (!mounted) return;
+    final navigator = Navigator.of(context);
+    if (message.opensAlert) {
+      try {
+        final alert = await getIt<SafetyRepository>().getAlert(
+          message.referenceId!,
+        );
+        await navigator.push(
+          MaterialPageRoute(builder: (_) => AlertDetailPage(alert: alert)),
+        );
+        return;
+      } catch (_) {}
+    }
+    await navigator.push(
+      MaterialPageRoute(builder: (_) => const NotificationsPage()),
+    );
+  }
 
   Future<void> _confirmSignOut(BuildContext context) async {
     final sessionViewModel = context.read<SessionViewModel>();
@@ -40,7 +113,11 @@ class _MainPageState extends State<MainPage> {
         ],
       ),
     );
-    if (confirmed ?? false) await sessionViewModel.signOut();
+    if (!(confirmed ?? false)) return;
+    try {
+      await _pushNotifications.disable();
+    } catch (_) {}
+    await sessionViewModel.signOut();
   }
 
   @override
