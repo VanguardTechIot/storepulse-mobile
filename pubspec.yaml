@@ -1,7 +1,7 @@
 name: storepulse_mobile
 description: "StorePulse IoT Mobile Application - Dashboard Analytics & Subscriptions Payments"
 publish_to: 'none'
-version: 2.0.0+3
+version: 2.0.1+4
 
 environment:
   sdk: ^3.12.2
