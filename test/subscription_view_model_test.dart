@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:storepulse_mobile/core/di/dependency_injection.dart';
 import 'package:storepulse_mobile/core/theme/status_colors.dart';
 import 'package:storepulse_mobile/features/iam/data/token_manager.dart';
+import 'package:storepulse_mobile/features/subscriptions_payments/domain/checkout_session.dart';
 import 'package:storepulse_mobile/features/subscriptions_payments/domain/payment.dart';
 import 'package:storepulse_mobile/features/subscriptions_payments/domain/subscription.dart';
 import 'package:storepulse_mobile/features/subscriptions_payments/domain/subscription_plan.dart';
@@ -87,15 +88,20 @@ class _FakeSubscriptionRepository implements SubscriptionRepository {
   }
 
   @override
-  Future<Subscription> requestSubscription({
+  Future<CheckoutSession> startCheckout({
     required int galleryId,
     required int monitoredUnitCount,
     required int planId,
     required String billingCycle,
-    required String paymentMethod,
-    String? cardNumber,
-    String? cardExpiry,
   }) async {
+    return const CheckoutSession(
+      sessionId: 'cs_test_1',
+      url: 'https://checkout.stripe.com/c/pay/cs_test_1',
+    );
+  }
+
+  @override
+  Future<Subscription> confirmCheckout(String sessionId) async {
     return subscription;
   }
 

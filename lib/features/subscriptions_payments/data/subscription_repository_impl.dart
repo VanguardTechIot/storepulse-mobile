@@ -1,11 +1,15 @@
+import '../domain/checkout_session.dart';
 import '../domain/payment.dart';
 import '../domain/subscription.dart';
 import '../domain/subscription_plan.dart';
 import '../domain/subscription_repository.dart';
-import 'models/request_subscription_dto.dart';
+import 'models/start_checkout_dto.dart';
 import 'subscription_service.dart';
 
 class SubscriptionRepositoryImpl implements SubscriptionRepository {
+  static const _returnUrl =
+      'https://vanguardtechiot.github.io/storepulse-landing-page/';
+
   final SubscriptionService _service;
 
   SubscriptionRepositoryImpl(this._service);
@@ -23,26 +27,27 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
   }
 
   @override
-  Future<Subscription> requestSubscription({
+  Future<CheckoutSession> startCheckout({
     required int galleryId,
     required int monitoredUnitCount,
     required int planId,
     required String billingCycle,
-    required String paymentMethod,
-    String? cardNumber,
-    String? cardExpiry,
-  }) async {
-    final dto = await _service.requestSubscription(
-      RequestSubscriptionDto(
+  }) {
+    return _service.startCheckout(
+      StartCheckoutDto(
         galleryId: galleryId,
         monitoredUnitCount: monitoredUnitCount,
         planId: planId,
         billingCycle: billingCycle,
-        paymentMethod: paymentMethod,
-        cardNumber: cardNumber,
-        cardExpiry: cardExpiry,
+        successUrl: _returnUrl,
+        cancelUrl: _returnUrl,
       ),
     );
+  }
+
+  @override
+  Future<Subscription> confirmCheckout(String sessionId) async {
+    final dto = await _service.confirmCheckout(sessionId);
     return dto.toDomain();
   }
 

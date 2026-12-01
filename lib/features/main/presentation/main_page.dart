@@ -6,6 +6,8 @@ import '../../iam/domain/role.dart';
 import '../../iam/presentation/session_state.dart';
 import '../../iam/presentation/session_view_model.dart';
 import '../../monitoring/presentation/monitoring_page.dart';
+import '../../property_communication/presentation/notifications_page.dart';
+import '../../safety/presentation/alerts_page.dart';
 import '../../subscriptions_payments/presentation/subscription_page.dart';
 
 class MainPage extends StatefulWidget {
@@ -58,6 +60,7 @@ class _MainPageState extends State<MainPage> {
         currentRole: currentRole,
       ),
       MonitoringPage(key: ValueKey('monitoring_$currentRole')),
+      AlertsPage(key: ValueKey('alerts_$currentRole'), isAdmin: isAdmin),
       SubscriptionPage(
         key: ValueKey('subscriptions_$currentRole'),
         currentRole: currentRole,
@@ -104,6 +107,15 @@ class _MainPageState extends State<MainPage> {
           ],
         ),
         actions: [
+          if (!isAdmin)
+            IconButton(
+              tooltip: 'Notificaciones',
+              icon: const Icon(Icons.notifications_outlined),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const NotificationsPage()),
+              ),
+            ),
           IconButton(
             tooltip: 'Mi perfil',
             icon: const Icon(Icons.account_circle_outlined),
@@ -132,6 +144,11 @@ class _MainPageState extends State<MainPage> {
             icon: Icon(Icons.sensors_outlined),
             selectedIcon: Icon(Icons.sensors),
             label: 'Monitoreo',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.notifications_outlined),
+            selectedIcon: Icon(Icons.notifications),
+            label: 'Alertas',
           ),
           NavigationDestination(
             icon: const Icon(Icons.workspace_premium_outlined),

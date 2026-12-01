@@ -14,6 +14,7 @@ class SubscriptionLoaded extends SubscriptionState {
   final List<Payment> payments;
   final String activeRole;
   final int galleryId;
+  final bool awaitingPayment;
 
   SubscriptionLoaded({
     required this.plans,
@@ -21,6 +22,7 @@ class SubscriptionLoaded extends SubscriptionState {
     required this.payments,
     required this.activeRole,
     required this.galleryId,
+    this.awaitingPayment = false,
   });
 
   SubscriptionPlan? get activePlan {
