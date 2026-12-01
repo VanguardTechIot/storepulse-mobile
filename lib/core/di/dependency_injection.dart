@@ -16,7 +16,10 @@ import '../../features/monitoring/domain/monitoring_repository.dart';
 import '../../features/monitoring/presentation/monitoring_view_model.dart';
 import '../../features/property_communication/data/notifications_repository_impl.dart';
 import '../../features/property_communication/data/notifications_service.dart';
+import '../../features/property_communication/data/push_devices_service.dart';
+import '../../features/property_communication/data/push_notifications_repository_impl.dart';
 import '../../features/property_communication/domain/notifications_repository.dart';
+import '../../features/property_communication/domain/push_notifications_repository.dart';
 import '../../features/property_communication/presentation/notifications_view_model.dart';
 import '../../features/safety/data/safety_repository_impl.dart';
 import '../../features/safety/data/safety_service.dart';
@@ -58,6 +61,9 @@ void setupDependencyInjection() {
   getIt.registerLazySingleton<NotificationsService>(
     () => NotificationsService(getIt<TokenManager>()),
   );
+  getIt.registerLazySingleton<PushDevicesService>(
+    () => PushDevicesService(getIt<TokenManager>()),
+  );
 
   // 3. Repositories
   getIt.registerLazySingleton<IamRepository>(
@@ -80,6 +86,9 @@ void setupDependencyInjection() {
   );
   getIt.registerLazySingleton<NotificationsRepository>(
     () => NotificationsRepositoryImpl(getIt<NotificationsService>()),
+  );
+  getIt.registerLazySingleton<PushNotificationsRepository>(
+    () => PushNotificationsRepositoryImpl(getIt<PushDevicesService>()),
   );
 
   // 4. Anti-Corruption Layers
